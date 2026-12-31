@@ -2,12 +2,19 @@
 // Run with `npm run check:content`. On GitHub the notes also appear on the workflow run's page.
 
 import { appendFileSync } from 'node:fs';
-import { shopPieces, blogPosts } from './content.mjs';
+import { shopOpen, shopPieces, eventIds, blogPosts } from './content.mjs';
 
 const notes = [];
 const note = (level, file, text) => notes.push({ level, file, text });
 
-for (const piece of shopPieces()) {
+for (const id of eventIds()) {
+  if (!/^\d{4}-\d\d-\d\d-[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) {
+    note('warning', `src/content/events/${id}.md`, `Name the event file "${id}" with the date first, then lowercase letters, numbers and dashes, like 2027-01-21-sashiko-mending.md.`);
+  }
+}
+
+// While the shop is hidden, its unfinished pieces don't matter.
+for (const piece of shopOpen ? shopPieces() : []) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(piece.slug)) {
     note('warning', piece.file, `The folder name "${piece.slug}" becomes the web address. Use only lowercase letters, numbers and dashes.`);
   }

@@ -20,6 +20,20 @@ function frontMatter(file) {
 const folders = (dir) =>
   readdirSync(dir).filter((name) => !name.startsWith('_') && statSync(join(dir, name)).isDirectory());
 
+const config = readFileSync(join(root, 'src/config.ts'), 'utf8');
+
+/** Whether the shop is published (SHOP_OPEN in src/config.ts). */
+export const shopOpen = /SHOP_OPEN[^=\n]*=\s*true/.test(config);
+
+/** The one address every event links to for booking. */
+export const bookingUrl = config.match(/workshops:\s*'([^']+)'/)[1];
+
+/** The id of every event, which is its file name. */
+export const eventIds = () =>
+  readdirSync(join(root, 'src/content/events'))
+    .filter((f) => f.endsWith('.md') && f !== 'README.md')
+    .map((f) => f.replace(/\.md$/, ''));
+
 /** Every shop piece folder that has an index.md. */
 export function shopPieces() {
   return folders(shopDir)

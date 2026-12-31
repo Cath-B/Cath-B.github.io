@@ -19,15 +19,17 @@ const copy = {
       'Textilworkshops i Stockholm för företag och vängrupper: synlig lagning, sashiko och upcycling. Jag kommer till er med allt material.',
     lead: 'Ingen lokal att hyra och ingen resa för gruppen. Jag tar med alla verktyg och material och ställer i ordning i vilket rum som helst med bord och stolar. Alla går hem med något de har gjort själva.',
     photoAlt: 'Deltagare syr vid ett långbord på en Inkling Lab-workshop.',
-    teamsTitle: 'För företag och arbetslag',
-    teamsSub: 'Kreativ teambuilding med något att ta med hem.',
+    seatText: 'Kommer du själv eller med en vän?',
+    seatLink: 'Boka plats på en workshop',
+    teamsTitle: 'Workshop för företaget',
+    teamsSub: 'Samla kollegorna till kreativ teambuilding med något att ta med hem. Upp till 25 personer.',
     teamsTerms: [
       'Alla priser exkl. moms. I priset ingår undervisning, förberedelser, standardmaterial och resor inom Stockholm.',
       'På svenska eller engelska. Inga förkunskaper behövs.',
       'Ni ordnar ett rum, bord och stolar (helst ett bord per fyra personer). Jag kommer 45 minuter innan för att ställa i ordning.',
     ],
-    friendsTitle: 'För vängrupper',
-    friendsSub: 'Födelsedagar, möhippor, en kväll hemma med vänner eller bara för att.',
+    friendsTitle: 'Workshop för vängruppen',
+    friendsSub: 'Samla vännerna till en födelsedag, en möhippa, en kväll hemma eller bara för att. 8–12 personer.',
     friendsTerms: [
       'För 8–12 personer, några fler enligt överenskommelse. Minsta bokning är 5 200 kr, så mindre grupper betalar minimibeloppet.',
       'I priset ingår material, undervisning och resor inom Stockholm. Jag kommer hem till dig eller till er lokal.',
@@ -57,20 +59,22 @@ const copy = {
     },
   },
   en: {
-    title: 'Group workshops',
+    title: 'Workshops for groups',
     description:
       'Textile workshops in Stockholm for companies and friend groups: visible mending, sashiko and upcycling. I come to you with all the materials.',
     lead: 'No venue hire and no travel for your group. I bring all the tools and materials and set up in any room with tables and chairs. Everyone leaves with something they made.',
     photoAlt: 'Participants stitching at a long table during an Inkling Lab workshop.',
-    teamsTitle: 'For teams and companies',
-    teamsSub: 'Creative team building with something to take home.',
+    seatText: 'Coming alone or with a friend?',
+    seatLink: 'Book a seat at a workshop',
+    teamsTitle: 'Workshop for your company',
+    teamsSub: 'Gather your colleagues for creative team building with something to take home. Up to 25 people.',
     teamsTerms: [
       'All prices exclude VAT (moms). They include teaching, set-up, standard materials and travel within Stockholm.',
       'In English or Swedish. No experience needed.',
       'You provide a room, tables and chairs (one table per four people is ideal). I arrive 45 minutes early to set up.',
     ],
-    friendsTitle: 'For friend groups',
-    friendsSub: 'Birthdays, hen parties, nights in with friends, or just because.',
+    friendsTitle: 'Workshop for your friends',
+    friendsSub: 'Gather your friends for a birthday, a hen party, a night in, or just because. 8–12 people.',
     friendsTerms: [
       'For 8–12 people, a few more by arrangement. The minimum booking is 5 200 SEK, so smaller groups pay the minimum.',
       'Prices include materials, teaching and travel within Stockholm. I come to your home or venue.',
@@ -113,6 +117,7 @@ const workshopOptions = [copy.notSure, ...[...teams, ...friends].map((w) => w.da
       <h1>{copy.title}</h1>
       <p class="lead">{copy.lead}</p>
       <p class="ui"><a href="#enquiry">{copy.formTitle}</a></p>
+      <p class="ui muted">{copy.seatText} <a href={routes.events[lang]}>{copy.seatLink}</a></p>
     </div>
     <Image src={tablePhoto} alt={copy.photoAlt} widths={[480, 720, 960, 1280]} sizes="(min-width: 56rem) 45vw, 100vw" />
   </section>

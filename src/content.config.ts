@@ -52,6 +52,31 @@ const workshops = defineCollection({
   }),
 });
 
+// Events: one file per date in src/content/events/. People book seats at Presentmakeriet.
+const eventText = z.object({
+  title: z.string(),
+  summary: z.string(),
+  learn: z.array(z.string()),
+  bring: z.string(),
+  included: z.string(),
+  photoAlt: z.string().nullish(),
+});
+const clock = z.string().regex(/^\d\d:\d\d$/, 'Write the time as "17:30", with quotation marks.');
+
+const events = defineCollection({
+  loader: glob({ pattern: ['*.md', '!README.md'], base: './src/content/events' }),
+  schema: ({ image }) =>
+    z.object({
+      date: z.coerce.date(),
+      starts: clock,
+      ends: clock,
+      price: z.number(),
+      photo: image().nullish(),
+      sv: eventText,
+      en: eventText,
+    }),
+});
+
 // Blog: one folder per post in src/content/blog/<post-name>/, with sv.md and/or en.md.
 // A post written in only one language is shown in that language on both sites.
 const blog = defineCollection({
@@ -67,4 +92,4 @@ const blog = defineCollection({
   }),
 });
 
-export const collections = { shop, workshops, blog };
+export const collections = { shop, workshops, events, blog };

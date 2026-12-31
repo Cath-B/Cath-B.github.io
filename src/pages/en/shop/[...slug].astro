@@ -1,0 +1,11 @@
+---
+// The shop's front page and one page per piece. Nothing is published while SHOP_OPEN is false.
+import Shop from '../../../views/Shop.astro';
+import Piece from '../../../views/Piece.astro';
+import { getShopPages } from '../../../lib/content';
+
+export const getStaticPaths = () => getShopPages();
+const { piece } = Astro.props;
+---
+
+{piece ? <Piece lang="en" piece={piece} /> : <Shop lang="en" />}

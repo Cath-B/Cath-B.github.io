@@ -2,11 +2,12 @@
 //   - every internal link, image, script and #anchor points at something that exists
 //   - each page and its other-language version point at each other (language switch, hreflang, canonical)
 //   - forms post to the Formspree endpoint, and the reservation form appears only on available pieces
+//   - every event is shown with its booking link, and the shop is only published while it's open
 // Exits with an error listing every problem found.
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { root, shopPieces } from './content.mjs';
+import { root, shopOpen, shopPieces, eventIds, bookingUrl } from './content.mjs';
 
 const dist = join(root, 'dist');
 const site = new URL(readFileSync(join(root, 'astro.config.mjs'), 'utf8').match(/site:\s*'([^']+)'/)[1]);
@@ -207,7 +208,7 @@ for (const page of contentPages) {
   }
 }
 
-// ---- 3. Forms and shop pieces ----
+// ---- 3. Forms, events and shop pieces ----
 
 const field = (form, page, name) => {
   // The tag list has no closing tags, so a form's fields are the inputs between it and the next <form>.
@@ -240,7 +241,25 @@ const expectForm = (path, type, present = true) => {
 for (const path of ['/workshops/', '/en/workshops/']) expectForm(path, 'group-workshop');
 for (const path of ['/lektioner/', '/en/lessons/']) expectForm(path, 'lessons');
 
-for (const piece of shopPieces()) {
+for (const path of ['/boka-plats/', '/en/book-a-seat/']) {
+  const page = pages.get(path);
+  if (!page) {
+    fail(path, 'page is missing from the build');
+    continue;
+  }
+  const ids = eventIds();
+  for (const id of ids) if (!page.ids.has(id)) fail(path, `doesn't show the event ${id}`);
+  const links = page.all('a', (a) => a.href === bookingUrl).length;
+  if (links !== ids.length) fail(path, `has ${links} booking links for ${ids.length} events`);
+}
+
+if (!shopOpen) {
+  for (const path of pages.keys()) {
+    if (/^\/(butik|en\/shop)\//.test(path)) fail(path, 'is published although SHOP_OPEN is false in src/config.ts');
+  }
+}
+
+for (const piece of shopOpen ? shopPieces() : []) {
   for (const [shopIndex, path] of [['/butik/', `/butik/${piece.slug}/`], ['/en/shop/', `/en/shop/${piece.slug}/`]]) {
     const listed = pages.get(shopIndex)?.all('a').some((a) => internal(a.href, shopIndex)?.pathname === path);
     if (!piece.shown) {
@@ -259,4 +278,4 @@ if (errors.length) {
   for (const e of errors) console.error(process.env.GITHUB_ACTIONS ? `::error title=Site check::${e}` : `  ${e}`);
   process.exit(1);
 }
-console.log(`✓ Checked ${pages.size} pages: links, language versions, forms and shop pieces are all fine.`);
+console.log(`✓ Checked ${pages.size} pages: links, language versions, forms, events and shop pieces are all fine.`);

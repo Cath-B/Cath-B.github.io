@@ -1,5 +1,6 @@
 ---
 import SashikoBand from './SashikoBand.astro';
+import { SHOP_OPEN } from '../config';
 import { type Lang, type PageKey, routes, ui, otherLang } from '../i18n';
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
 }
 const { lang, current, alternate, home = false } = Astro.props;
 const t = ui[lang];
-const navKeys = ['workshops', 'lessons', 'shop', 'blog'] as const;
+const navKeys = (['events', 'workshops', 'lessons', 'shop', 'blog'] as const).filter((key) => key !== 'shop' || SHOP_OPEN);
 const other = otherLang(lang);
 ---
 

@@ -6,6 +6,7 @@ export const langs: Lang[] = ['sv', 'en'];
 
 export const routes = {
   home: { sv: '/', en: '/en/' },
+  events: { sv: '/boka-plats/', en: '/en/book-a-seat/' },
   workshops: { sv: '/workshops/', en: '/en/workshops/' },
   lessons: { sv: '/lektioner/', en: '/en/lessons/' },
   shop: { sv: '/butik/', en: '/en/shop/' },
@@ -22,7 +23,7 @@ export const ui = {
   sv: {
     langName: 'Svenska',
     switchTo: 'In English',
-    nav: { workshops: 'Workshops', lessons: 'Lektioner', shop: 'Butik', blog: 'Blogg' },
+    nav: { events: 'Boka plats', workshops: 'För grupper', lessons: 'Lektioner', shop: 'Butik', blog: 'Blogg' },
     navLabel: 'Huvudmeny',
     studio: 'Inkling Lab',
     footerAbout: 'Inkling Lab AB är Catherine Brockmans textilstudio i Stockholm.',
@@ -42,7 +43,7 @@ export const ui = {
   en: {
     langName: 'English',
     switchTo: 'På svenska',
-    nav: { workshops: 'Workshops', lessons: 'Lessons', shop: 'Shop', blog: 'Blog' },
+    nav: { events: 'Book a seat', workshops: 'For groups', lessons: 'Lessons', shop: 'Shop', blog: 'Blog' },
     navLabel: 'Main menu',
     studio: 'Inkling Lab',
     footerAbout: "Inkling Lab AB is Catherine Brockman's textile studio in Stockholm.",
@@ -60,6 +61,22 @@ export const ui = {
     readMore: 'Read the post',
   },
 } as const;
+
+/** "Torsdag 21 januari 2027" / "Thursday, 21 January 2027" */
+export const eventDate = (lang: Lang, date: Date) => {
+  const s = date.toLocaleDateString(lang === 'sv' ? 'sv-SE' : 'en-GB', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  return s[0].toUpperCase() + s.slice(1);
+};
+
+/** "kl. 17.30–20.00" / "17:30–20:00" */
+export const eventTime = (lang: Lang, starts: string, ends: string) =>
+  lang === 'sv' ? `kl.\u00a0${starts}–${ends}`.replaceAll(':', '.') : `${starts}–${ends}`;
 
 /** Keeps "7 000 kr" and "650 SEK" from breaking across lines. */
 export const nbsp = (s: string) =>

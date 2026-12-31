@@ -1,5 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { SHOP_OPEN } from '../config';
 import type { Lang } from '../i18n';
+import { sortByEnd, stockholmNow } from './event-time';
 
 export type Piece = CollectionEntry<'shop'>;
 
@@ -14,6 +16,22 @@ export async function getShopPieces() {
       (a, b) =>
         statusRank[a.data.status] - statusRank[b.data.status] || a.data.order - b.data.order,
     );
+}
+
+/** The shop's front page (no slug) and a page for each piece, or nothing while the shop is hidden. */
+export async function getShopPages(): Promise<{ params: { slug: string | undefined }; props: { piece?: Piece } }[]> {
+  if (!SHOP_OPEN) return [];
+  const pieces = await getShopPieces();
+  return [{ params: { slug: undefined }, props: {} }, ...pieces.map((piece) => ({ params: { slug: piece.id }, props: { piece } }))];
+}
+
+/** Events with their start and end in Stockholm time: coming ones soonest first, past ones latest first. */
+export async function getEvents() {
+  const all = (await getCollection('events')).map((event) => {
+    const day = event.data.date.toISOString().slice(0, 10);
+    return { ...event, start: `${day}T${event.data.starts}`, end: `${day}T${event.data.ends}` };
+  });
+  return sortByEnd(all, (event) => event.end, stockholmNow());
 }
 
 export async function getWorkshops(audience: 'teams' | 'friends') {

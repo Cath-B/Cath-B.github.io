@@ -1,0 +1,244 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getEvents } from '../lib/content';
+import { contact, presentmakeriet } from '../config';
+import { type Lang, routes, otherLang, eventDate, eventTime, ui } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+
+const copy = {
+  sv: {
+    title: 'Boka plats på en workshop',
+    description:
+      'Kommande textilworkshops med Catherine Brockman på Presentmakeriet på Södermalm i Stockholm: sashiko, synlig lagning och upcycling. Kom själv eller med en vän.',
+    lead: 'Kom själv eller med en vän. Jag håller workshops på Presentmakeriet på Södermalm, där du bokar din plats.',
+    good: 'Allt material ingår. Inga förkunskaper behövs, och vi pratar både svenska och engelska.',
+    listTitle: 'Datum',
+    learn: 'Du får lära dig att',
+    bring: 'Ta med',
+    included: 'Ingår',
+    where: 'Plats',
+    price: 'Pris',
+    past: 'Tidigare workshop',
+    book: 'Läs mer och boka hos Presentmakeriet',
+    none: 'Inga nya datum just nu.',
+    noneFollow: 'på Instagram för att se nästa.',
+    follow: 'Följ',
+    groupTitle: 'Är ni en större grupp?',
+    groupText: 'Då kommer jag till er, med allt material.',
+    friends: 'Workshop för vängruppen',
+    teams: 'Workshop för företaget',
+  },
+  en: {
+    title: 'Book a seat at a workshop',
+    description:
+      'Upcoming textile workshops with Catherine Brockman at Presentmakeriet on Södermalm in Stockholm: sashiko, visible mending and upcycling. Come alone or with a friend.',
+    lead: 'Come alone or with a friend. I run workshops at Presentmakeriet, a shop on Södermalm in Stockholm, and you book your seat with them.',
+    good: 'All materials are included. No experience needed, and we speak both English and Swedish. Presentmakeriet’s own page is in Swedish.',
+    listTitle: 'Dates',
+    learn: 'You’ll learn to',
+    bring: 'Bring',
+    included: 'Included',
+    where: 'Place',
+    price: 'Price',
+    past: 'Past workshop',
+    book: 'Read more and book at Presentmakeriet',
+    none: 'No new dates right now.',
+    noneFollow: 'on Instagram to see the next ones.',
+    follow: 'Follow',
+    groupTitle: 'Are you a bigger group?',
+    groupText: 'Then I’ll come to you, with all the materials.',
+    friends: 'Workshop for your friends',
+    teams: 'Workshop for your company',
+  },
+}[lang];
+
+const { coming, past } = await getEvents();
+const events = [...coming.map((event) => ({ event, isPast: false })), ...past.map((event) => ({ event, isPast: true }))];
+---
+
+<Base lang={lang} title={copy.title} description={copy.description} alternate={routes.events[otherLang(lang)]} current="events">
+  <section class="wrap intro">
+    <h1>{copy.title}</h1>
+    <p class="lead">{copy.lead}</p>
+    <p class="muted">{copy.good}</p>
+  </section>
+
+  <section class="wrap" aria-labelledby="dates">
+    <h2 id="dates" class="visually-hidden">{copy.listTitle}</h2>
+    <p id="no-coming" class="none" hidden={coming.length > 0}>
+      {copy.none} {copy.follow} <a href={contact.instagram}>{contact.instagramHandle}</a> {copy.noneFollow}
+    </p>
+    <ol id="events" class="events">
+      {events.map(({ event, isPast }) => {
+        const d = event.data;
+        const text = d[lang];
+        return (
+          <li id={event.id} data-end={event.end} data-past={isPast}>
+            <div class="photo">
+              {d.photo && (
+                <Image src={d.photo} alt={text.photoAlt ?? ''} widths={[400, 640, 900]} sizes="(min-width: 56rem) 26rem, 100vw" />
+              )}
+            </div>
+            <div>
+              <p class="badge ui">{copy.past}</p>
+              <p class="when ui">
+                <time datetime={event.start}>{eventDate(lang, d.date)}, {eventTime(lang, d.starts, d.ends)}</time>
+              </p>
+              <h3>{text.title}</h3>
+              <p>{text.summary}</p>
+              <p class="learn ui">{copy.learn}</p>
+              <ul>
+                {text.learn.map((item) => <li>{item}</li>)}
+              </ul>
+              <dl>
+                <div><dt>{copy.bring}</dt><dd>{text.bring}</dd></div>
+                <div><dt>{copy.included}</dt><dd>{text.included}</dd></div>
+                <div><dt>{copy.where}</dt><dd><a href={presentmakeriet.map}>{presentmakeriet.name}, {presentmakeriet.address}</a></dd></div>
+                <div><dt>{copy.price}</dt><dd>{t.currency(d.price)}</dd></div>
+              </dl>
+              <p class="book"><a class="button" href={presentmakeriet.workshops}>{copy.book}</a></p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+
+  <section class="section wrap">
+    <h2>{copy.groupTitle}</h2>
+    <p>{copy.groupText}</p>
+    <ul class="groups ui">
+      <li><a href={`${routes.workshops[lang]}#friends`}>{copy.friends}</a></li>
+      <li><a href={`${routes.workshops[lang]}#teams`}>{copy.teams}</a></li>
+    </ul>
+  </section>
+</Base>
+
+<script>
+  // Events that have ended since the site was last built: mark them as past and move them down.
+  import { sortByEnd, stockholmNow } from '../lib/event-time';
+
+  const list = document.querySelector<HTMLElement>('#events');
+  if (list) {
+    const items = [...list.children] as HTMLElement[];
+    const { coming, past } = sortByEnd(items, (li) => li.dataset.end!, stockholmNow());
+    if (past.some((li) => li.dataset.past !== 'true')) {
+      for (const li of past) li.dataset.past = 'true';
+      list.append(...coming, ...past);
+      document.querySelector<HTMLElement>('#no-coming')!.hidden = coming.length > 0;
+    }
+  }
+</script>
+
+<style>
+  .intro {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem);
+  }
+  .none {
+    padding: 1rem 1.25rem;
+    background: var(--wash);
+  }
+  .events {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--indigo);
+  }
+  .events > li {
+    display: grid;
+    gap: 1.5rem 3rem;
+    padding-block: clamp(2rem, 5vw, 3rem);
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 56rem) {
+    .events > li {
+      grid-template-columns: 26rem minmax(0, 1fr);
+    }
+  }
+  .photo :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .when {
+    font-weight: 700;
+    color: var(--cobalt);
+    margin-bottom: 0.5rem;
+  }
+  .learn {
+    font-weight: 700;
+    margin-bottom: 0.35rem;
+  }
+  .events ul {
+    list-style: disc;
+    margin: 0 0 1.25rem;
+    padding-left: 1.25rem;
+    max-width: var(--measure);
+  }
+  dl {
+    margin: 0 0 1.5rem;
+    display: grid;
+    gap: 0.6rem;
+    max-width: var(--measure);
+  }
+  dl div {
+    display: grid;
+    gap: 0 1rem;
+  }
+  @media (min-width: 40rem) {
+    dl div {
+      grid-template-columns: 6rem 1fr;
+    }
+  }
+  dt {
+    font-family: var(--sans);
+    font-size: var(--t-ui);
+    font-weight: 700;
+    line-height: 1.85;
+  }
+  dd {
+    margin: 0;
+  }
+  .book {
+    margin: 0;
+  }
+
+  /* Past events: badge instead of booking link, and everything toned down. */
+  .badge {
+    display: inline-block;
+    font-size: var(--t-small);
+    font-weight: 600;
+    background: var(--wash);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 0.2rem 0.6rem;
+    margin-bottom: 0.75rem;
+  }
+  .events > li:not([data-past='true']) .badge,
+  .events > li[data-past='true'] .book {
+    display: none;
+  }
+  .events > li[data-past='true'],
+  .events > li[data-past='true'] .when {
+    color: var(--indigo-soft);
+  }
+  .events > li[data-past='true'] .photo {
+    filter: grayscale(1);
+    opacity: 0.7;
+  }
+
+  .groups {
+    list-style: none;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+  }
+</style>

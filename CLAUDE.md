@@ -8,11 +8,12 @@ The website of **Catherine Brockman / Inkling Lab** (Inkling Lab AB, her textile
 
 The design and tech were fully reworked (Astro, bilingual) on the `redesign` branch. The old Tooplate template is gone; git history has it if anything needs recovering. Further changes to design and tech are fine.
 
-The site has three audiences, each with its own enquiry form:
+The site has these offers (`GLOSSARY.md` fixes their names). All but the events have their own enquiry form:
 
+- **Events**, dated workshops at the shop Presentmakeriet where people book single seats: `/boka-plats/` and `/en/book-a-seat/`. Booking happens on Presentmakeriet's workshops page, never by a direct link to their booking system.
 - **Group workshops** (mostly companies, plus friend groups): `/workshops/`
 - **One-to-one sewing lessons** (cosplay, garments, alterations): `/lektioner/` and `/en/lessons/`
-- **Shop** of one-off repaired and embroidered garments, with reservations (payment happens outside the site, by Swish): `/butik/` and `/en/shop/`
+- **Shop** of one-off repaired and embroidered garments, with reservations (payment happens outside the site, by Swish): `/butik/` and `/en/shop/`. **Hidden for now** by `SHOP_OPEN = false` in `src/config.ts`, which leaves its pages out of the build and takes it off the menu and home page.
 
 Plus a blog (`/blogg/`, `/en/blog/`).
 
@@ -28,7 +29,7 @@ npm run verify    # everything CI runs: content notes, type check, build, site c
 
 `npm run check:content` (`scripts/content-report.mjs`) lists unfinished content, such as shop pieces without photos, photos not listed under `images:`, and blog posts in one language. It only warns and never fails.
 
-`npm run check:site` (`scripts/check-site.mjs`) checks the built `dist/` and fails on problems: broken internal links and `#anchors`, language versions that don't point at each other (switch link, `hreflang`, `canonical`), forms that don't post to Formspree, and reservation forms on pieces that aren't `available`. Run it after `npm run build`.
+`npm run check:site` (`scripts/check-site.mjs`) checks the built `dist/` and fails on problems: broken internal links and `#anchors`, language versions that don't point at each other (switch link, `hreflang`, `canonical`), forms that don't post to Formspree, events missing or without a booking link, shop pages published while the shop is hidden, and reservation forms on pieces that aren't `available`. Run it after `npm run build`.
 
 `npx astro preview` runs as a background daemon in Astro 7 (`astro preview stop` to end it).
 
@@ -44,6 +45,7 @@ On this machine `python3` isn't installed. For headless screenshots, run chromiu
 - **Content collections** are defined in `src/content.config.ts`:
   - `shop/<slug>/index.md` holds the piece's photos beside it. Facts shared by both languages (status, price, size, images) sit at the top level, and texts sit under `sv:` and `en:`. A piece only appears in the shop once it has at least one image. `status` is `available`, `reserved` or `sold`, and the reservation form only renders for `available` pieces.
   - `workshops/*.md` uses frontmatter only, with `audience: teams | friends`.
+  - `events/<date>-<name>.md` is one event on one date, frontmatter only, with photos in `events/photos/`. Coming events are listed soonest first, then past ones latest first with a "past" badge and no booking link. The build sorts them, and a small script in the browser does it again (`src/lib/event-time.ts`), since the site isn't rebuilt when an event ends.
   - `blog/<slug>/{sv,en}.md`. A post that exists in one language is shown in that language on both sites, and its fallback page sets `canonical` to the original. Neither page emits `hreflang`, since there is no translation (see `canonicalPath` and `hreflang` in `Base.astro`).
 - **Forms**: all three use `src/components/EnquiryForm.astro`, which posts to the single Formspree endpoint in `src/config.ts`. A hidden `form` field tells them apart. It works without JS, and with JS it submits via fetch and shows an inline confirmation. Formspree's free plan has no file uploads, so the forms ask for links instead.
 - **Visual system** (in `src/styles/global.css`): taken from Catherine's business card (`design/business-card.jpg`). Colours are indigo, white thread and cobalt, plus madder red used only for shop status. Type is Montserrat for the name, menu, headings and UI, and Literata for running text. Links have a dashed "running stitch" underline. `SashikoBand.astro` draws the indigo sashiko band as SVG. Its seams sew themselves in once on the home page, and that's the site's only animation; keep it that way. Tracked capitals appear only in the name lockup and the menu, echoing the card.

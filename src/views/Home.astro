@@ -2,9 +2,12 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import PieceCard from '../components/PieceCard.astro';
-import { getShopPieces, getPosts } from '../lib/content';
-import { type Lang, routes, otherLang, postUrl, nbsp } from '../i18n';
-import workshopPhoto from '../assets/workshop-sashiko-patterns.jpg';
+import { getShopPieces, getEvents, getPosts } from '../lib/content';
+import { SHOP_OPEN } from '../config';
+import { type Lang, routes, otherLang, postUrl, nbsp, eventDate, eventTime } from '../i18n';
+import mendingPhoto from '../assets/mending-jeans.jpg';
+import sashikoPhoto from '../assets/workshop-sashiko-patterns.jpg';
+import tablePhoto from '../assets/workshop-table.jpg';
 import lessonPhoto from '../assets/embroidering-hat.jpg';
 import portrait from '../assets/catherine-portrait.jpg';
 
@@ -17,14 +20,26 @@ const { lang } = Astro.props;
 const copy = {
   sv: {
     description:
-      'Catherine Brockman och Inkling Lab i Stockholm: textilworkshops för grupper och företag, sylektioner en till en och unika handbroderade plagg.',
-    lead: 'Inkling Lab är min textilstudio i Stockholm. Jag håller kreativa workshops för grupper, lär ut sömnad en till en och lagar och smyckar plagg som blir helt unika.',
+      'Catherine Brockman och Inkling Lab i Stockholm: textilworkshops där du bokar en plats, workshops för vängrupper och företag, och sylektioner en till en.',
+    lead: 'Inkling Lab är min textilstudio i Stockholm. Jag håller kreativa workshops, både öppna för alla och för er egen grupp, och lär ut sömnad en till en.',
     offers: [
       {
-        title: 'Workshops för grupper',
-        text: 'Synlig lagning, sashiko och upcycling för personaldagar och kvällar med vänner. Jag tar med allt, ni tar med er själva.',
-        fact: 'Vängrupper från 650 kr per person. Företag från 7 000 kr exkl. moms.',
-        link: 'Se workshops och priser',
+        title: 'Boka plats på en workshop',
+        text: 'Kom själv eller med en vän. Lär dig sashiko, laga stickat eller gör om en t-shirt under en kväll på Södermalm.',
+        fact: '630 kr per person, material och fika ingår.',
+        link: 'Se datum och boka',
+      },
+      {
+        title: 'Workshop för vängruppen',
+        text: 'Samla vännerna till en födelsedag, en möhippa eller en kväll hemma. Jag kommer till er och tar med allt.',
+        fact: '8–12 personer. Från 650 kr per person.',
+        link: 'Workshops för vänner',
+      },
+      {
+        title: 'Workshop för företaget',
+        text: 'Samla kollegorna till en personaldag eller teambuilding med synlig lagning, sashiko eller upcycling.',
+        fact: 'Upp till 25 personer. Från 7 000 kr exkl. moms.',
+        link: 'Workshops för företag',
       },
       {
         title: 'Sylektioner, en till en',
@@ -46,20 +61,34 @@ const copy = {
       'Du behöver inte vara pysslig, bara nyfiken. Jag tar med allt som behövs, från verktyg till idéer.',
     ],
     portraitAlt: 'Catherine Brockman i en vit skjorta som hon har broderat med röda pärlor.',
+    eventsTitle: 'Kommande workshops',
+    eventsAll: 'Läs mer och boka plats',
     shopTitle: 'Nytt i butiken',
     shopAll: 'Alla plagg',
     blogTitle: 'Från bloggen',
   },
   en: {
     description:
-      'Catherine Brockman and Inkling Lab in Stockholm: textile workshops for groups and companies, one-to-one sewing lessons, and one-of-a-kind hand-embroidered clothes.',
-    lead: 'Inkling Lab is my textile studio in Stockholm. I run creative workshops for groups, teach sewing one to one, and mend and embellish clothes so each one is one of a kind.',
+      'Catherine Brockman and Inkling Lab in Stockholm: textile workshops where you book a seat, workshops for friends and companies, and one-to-one sewing lessons.',
+    lead: 'Inkling Lab is my textile studio in Stockholm. I run creative workshops, both open to everyone and for your own group, and teach sewing one to one.',
     offers: [
       {
-        title: 'Workshops for groups',
-        text: 'Visible mending, sashiko and upcycling for team days and nights with friends. I bring everything, you bring the people.',
-        fact: 'Friend groups from 650 SEK per person. Companies from 7 000 SEK ex. VAT.',
-        link: 'See workshops and prices',
+        title: 'Book a seat at a workshop',
+        text: 'Come alone or with a friend. Learn sashiko, mend your knitwear or remake a t-shirt in an evening on Södermalm.',
+        fact: '630 SEK per person, materials and fika included.',
+        link: 'See dates and book',
+      },
+      {
+        title: 'Workshop for your friends',
+        text: 'Gather your friends for a birthday, a hen party or a night in. I come to you and bring everything.',
+        fact: '8–12 people. From 650 SEK per person.',
+        link: 'Workshops for friends',
+      },
+      {
+        title: 'Workshop for your company',
+        text: 'Gather your colleagues for a staff day or team building with visible mending, sashiko or upcycling.',
+        fact: 'Up to 25 people. From 7 000 SEK ex. VAT.',
+        link: 'Workshops for companies',
       },
       {
         title: 'Sewing lessons, one to one',
@@ -81,19 +110,42 @@ const copy = {
       'You don’t need to be crafty, just curious. I’ll bring everything you need, from tools to ideas.',
     ],
     portraitAlt: 'Catherine Brockman in a white shirt she has embroidered with red beads.',
+    eventsTitle: 'Upcoming workshops',
+    eventsAll: 'Read more and book a seat',
     shopTitle: 'New in the shop',
     shopAll: 'All pieces',
     blogTitle: 'From the blog',
   },
 }[lang];
 
-const offerLinks = [routes.workshops[lang], routes.lessons[lang], routes.shop[lang]];
-const pieces = (await getShopPieces()).filter((p) => p.data.status === 'available').slice(0, 3);
-const offerImages = [workshopPhoto, lessonPhoto, pieces[0]?.data.images[0] ?? lessonPhoto];
+const pieces = SHOP_OPEN ? (await getShopPieces()).filter((p) => p.data.status === 'available').slice(0, 3) : [];
+// Same order as the offers above. The last one, the shop, is only shown while the shop is open.
+const offerLinks = [
+  routes.events[lang],
+  `${routes.workshops[lang]}#friends`,
+  `${routes.workshops[lang]}#teams`,
+  routes.lessons[lang],
+  routes.shop[lang],
+];
+const offerImages = [mendingPhoto, sashikoPhoto, tablePhoto, lessonPhoto, pieces[0]?.data.images[0] ?? lessonPhoto];
 const offerAlts = {
-  sv: ['Händer som syr sashiko vid ett bord med mönster och garn.', 'Händer som broderar blommor på en persikofärgad mössa.', 'Ett handbroderat plagg från butiken.'],
-  en: ['Hands stitching sashiko at a table with patterns and thread.', 'Hands embroidering flowers onto a peach cap.', 'A hand-embroidered garment from the shop.'],
+  sv: [
+    'Catherine lagar ett par jeans vid ett bord med garn och tyglappar.',
+    'Händer som syr sashiko vid ett bord med mönster och garn.',
+    'Deltagare syr vid ett långbord på en Inkling Lab-workshop.',
+    'Händer som broderar blommor på en persikofärgad mössa.',
+    'Ett handbroderat plagg från butiken.',
+  ],
+  en: [
+    'Catherine mending a pair of jeans at a table with thread and fabric patches.',
+    'Hands stitching sashiko at a table with patterns and thread.',
+    'Participants stitching at a long table during an Inkling Lab workshop.',
+    'Hands embroidering flowers onto a peach cap.',
+    'A hand-embroidered garment from the shop.',
+  ],
 }[lang];
+const offers = SHOP_OPEN ? copy.offers : copy.offers.slice(0, -1);
+const { coming } = await getEvents();
 const posts = await getPosts(lang);
 ---
 
@@ -103,9 +155,9 @@ const posts = await getPosts(lang);
   </div>
 
   <section class="section wrap offers" aria-label={lang === 'sv' ? 'Det här gör jag' : 'What I do'}>
-    {copy.offers.map((o, i) => (
+    {offers.map((o, i) => (
       <article class="offer">
-        <Image src={offerImages[i]} alt={offerAlts[i]} widths={[400, 600, 800]} sizes="(min-width: 56rem) 30vw, 100vw" />
+        <Image src={offerImages[i]} alt={offerAlts[i]} widths={[400, 600, 800]} sizes="(min-width: 72rem) 22vw, (min-width: 40rem) 45vw, 100vw" />
         <h2>{o.title}</h2>
         <p>{o.text}</p>
         <p class="fact ui">{nbsp(o.fact)}</p>
@@ -130,6 +182,25 @@ const posts = await getPosts(lang);
       {copy.about.map((p) => <p>{p}</p>)}
     </div>
   </section>
+
+  {coming.length > 0 && (
+    <section id="coming" class="section wrap">
+      <div class="heading-row">
+        <h2>{copy.eventsTitle}</h2>
+        <p class="ui"><a href={routes.events[lang]}>{copy.eventsAll}</a></p>
+      </div>
+      <ul class="dates">
+        {coming.map((event) => (
+          <li data-end={event.end}>
+            <p class="ui">
+              <time datetime={event.start}>{eventDate(lang, event.data.date)}, {eventTime(lang, event.data.starts, event.data.ends)}</time>
+            </p>
+            <h3><a href={`${routes.events[lang]}#${event.id}`}>{event.data[lang].title}</a></h3>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   {pieces.length > 0 && (
     <section class="section wrap">
@@ -156,6 +227,18 @@ const posts = await getPosts(lang);
   </section>
 </Base>
 
+<script>
+  // Events that have ended since the site was last built: take them off the list.
+  import { stockholmNow } from '../lib/event-time';
+
+  const section = document.querySelector('#coming');
+  const now = stockholmNow();
+  for (const li of section?.querySelectorAll<HTMLElement>('[data-end]') ?? []) {
+    if (li.dataset.end! <= now) li.remove();
+  }
+  if (section && !section.querySelector('[data-end]')) section.remove();
+</script>
+
 <style>
   .intro {
     text-align: center;
@@ -170,16 +253,54 @@ const posts = await getPosts(lang);
     padding-top: clamp(1.5rem, 4vw, 2.5rem);
     gap: clamp(2.5rem, 5vw, 3rem);
   }
-  @media (min-width: 56rem) {
+  @media (min-width: 40rem) {
     .offers {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(2, 1fr);
     }
+  }
+  @media (min-width: 72rem) {
+    .offers {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  .dates {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 2px solid var(--indigo);
+  }
+  .dates li {
+    display: grid;
+    gap: 0.25rem 2rem;
+    padding-block: 1.1rem;
+    border-bottom: 1px solid var(--rule);
+  }
+  @media (min-width: 60rem) {
+    .dates li {
+      grid-template-columns: 24rem 1fr;
+      align-items: baseline;
+    }
+  }
+  .dates p {
+    margin: 0;
+    color: var(--indigo-soft);
+  }
+  .dates h3 {
+    font-size: var(--t-h4);
+    line-height: 1.35;
+    margin: 0;
   }
   .offer :global(img) {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
     margin-bottom: 1.25rem;
+  }
+  /* The first photo is upright: crop from the top so Catherine's face stays in. */
+  .offer:first-child :global(img) {
+    object-position: top;
   }
   .offer h2 {
     font-size: var(--t-h3);
