@@ -48,3 +48,17 @@ On this machine `python3` isn't installed. For headless screenshots, run chromiu
 - **Forms**: all three use `src/components/EnquiryForm.astro`, which posts to the single Formspree endpoint in `src/config.ts`. A hidden `form` field tells them apart. It works without JS, and with JS it submits via fetch and shows an inline confirmation. Formspree's free plan has no file uploads, so the forms ask for links instead.
 - **Visual system** (in `src/styles/global.css`): taken from Catherine's business card (`design/business-card.jpg`). Colours are indigo, white thread and cobalt, plus madder red used only for shop status. Type is Montserrat for the name, menu, headings and UI, and Literata for running text. Links have a dashed "running stitch" underline. `SashikoBand.astro` draws the indigo sashiko band as SVG. Its seams sew themselves in once on the home page, and that's the site's only animation; keep it that way. Tracked capitals appear only in the name lockup and the menu, echoing the card.
 - Images go through `astro:assets`. Put site photos in `src/assets/` and shop photos in the piece's folder. Photos waiting to be matched to a piece go in `src/content/shop/_unsorted-photos/`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `Cath-B/Cath-B.github.io`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
